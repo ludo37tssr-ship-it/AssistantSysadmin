@@ -1,6 +1,6 @@
 [pscustomobject]@{
     Id         = 'taches_planifiees'
-    Libelle    = 'Lister les taches planifiees actives et le resultat de leur derniere execution'
+    Libelle    = 'Lister les taches planifiees actives'
     Type       = 'Lecture'
     Prerequis  = 'ScheduledTasks'
     MotsCles   = @{
