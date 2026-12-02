@@ -1,0 +1,9 @@
+# Configuration reelle (adresse du serveur IA, options locales) : jamais publiee
+config/config.json
+
+# Historiques et journaux generes par l'assistant
+historique/
+*.log
+
+# Resultats de tests generes localement
+testResults*.xml
