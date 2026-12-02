@@ -14,7 +14,7 @@ Projet réalisé dans le cadre d'une formation d'administrateur systèmes (TP9 -
 
 L'assistant **ne génère jamais de commande**.
 
-- Toutes les commandes exécutables sont écrites à l'avance dans un **catalogue fermé** (`src/Catalogue.ps1`).
+- Toutes les commandes exécutables sont écrites à l'avance dans un **catalogue fermé** : un fichier par commande, dans le dossier `commandes/`.
 - La reconnaissance (mots-clés ou IA) se contente de **choisir un identifiant** dans ce catalogue.
 - Les paramètres (nombre de jours, nom de service, login) sont extraits par des motifs stricts : nombres bornés, noms limités à `a-z 0-9 . _ -`. Un guillemet ou un point-virgule ne peut pas passer.
 - La commande affichée est **le code exact** qui sera exécuté, et non une description.
@@ -119,7 +119,7 @@ Le projet est découpé en 8 lots, chacun testé seul avant d'être intégré :
 
 | Lot | Fichier | Rôle |
 |---|---|---|
-| L1 | `src/Catalogue.ps1` | Catalogue fermé des intentions (mots-clés, exemples, paramètres, code) |
+| L1 | `src/Catalogue.ps1` + `commandes/` | Chargement et contrôle des commandes : un fichier par commande dans `commandes/` (mots-clés, exemples, paramètres, code) |
 | L2 | `src/Normalisation.ps1` | Minuscules, accents et ponctuation retirés |
 | L3 | `src/Reconnaissance.ps1` | Score par mots-clés pondérés, détection des ambiguïtés |
 | L4 | `src/Parametres.ps1` | Extraction et validation des paramètres |
@@ -128,11 +128,11 @@ Le projet est découpé en 8 lots, chacun testé seul avant d'être intégré :
 | L7 | `src/Assistant.ps1` | Boucle interactive, historique, enchaînement des lots |
 | L8 | `src/IA.ps1` | Connecteur `llama-server` (optionnel), repli sur les mots-clés |
 
-Pour ajouter une demande, il suffit d'ajouter une entrée au catalogue (L1) avec au moins deux exemples : les tests vérifient automatiquement que chaque exemple est reconnu comme sa propre intention.
+Pour ajouter une demande, il suffit de créer **un fichier** dans `commandes/`, sans toucher au reste du projet : voir [Contribuer](#contribuer).
 
 ## Tests
 
-270 tests [Pester](https://pester.dev), exécutés automatiquement par GitHub Actions sous Windows PowerShell 5.1 et PowerShell 7 :
+283 tests [Pester](https://pester.dev) (le nombre augmente avec chaque commande ajoutée), exécutés automatiquement par GitHub Actions sous Windows PowerShell 5.1 et PowerShell 7 :
 
 ```powershell
 Install-Module Pester -Scope CurrentUser -Force -SkipPublisherCheck   # une seule fois
@@ -148,6 +148,21 @@ Les tests n'ont besoin ni d'Active Directory ni de serveur IA : les commandes sy
 - Les messages affichés sont sans accents : Windows PowerShell 5.1 lit mal les scripts UTF-8 sans BOM.
 - L'historique est conservé pour la session seulement : il n'est pas enregistré sur disque.
 - La qualité de la reconnaissance par IA dépend du modèle utilisé. Les modifications restent toujours soumises à confirmation.
+
+## Contribuer
+
+Les contributions sont les bienvenues, en particulier de **nouvelles commandes**. Chaque commande est un fichier indépendant :
+
+```text
+commandes/150_taches_planifiees.ps1   <- le seul fichier à créer
+```
+
+1. Forker le dépôt, puis créer une branche.
+2. Copier [`docs/modele-commande.ps1`](docs/modele-commande.ps1) dans `commandes/` et le remplir.
+3. Lancer `Invoke-Pester -Path .\tests` : les tests vérifient automatiquement la nouvelle commande.
+4. Ouvrir une Pull Request : les tests sont relancés par GitHub Actions avant la relecture.
+
+Le tutoriel complet, pas à pas, est dans **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ## Licence
 

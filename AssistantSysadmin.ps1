@@ -6,7 +6,8 @@
     Comprend des demandes d'administration ecrites en francais courant, affiche
     la commande PowerShell correspondante avant de l'executer, et exige une
     confirmation explicite ("oui") avant toute modification du systeme.
-    Toutes les commandes proviennent d'un catalogue ferme (src\Catalogue.ps1).
+    Toutes les commandes proviennent d'un catalogue ferme : un fichier par
+    commande dans le dossier commandes\ (mode d'emploi : CONTRIBUTING.md).
 
     Si config\config.json active l'IA et que le serveur repond, un modele de
     langage local (llama-server) aide a reconnaitre les formulations variees.
