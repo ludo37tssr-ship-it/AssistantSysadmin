@@ -68,6 +68,7 @@ Si les scripts sont bloqués, autorisez les scripts locaux pour votre compte : `
 .\AssistantSysadmin.ps1              # utilisation normale
 .\AssistantSysadmin.ps1 -Simulation  # affiche les commandes sans jamais les exécuter
 .\AssistantSysadmin.ps1 -SansIA      # ignore la configuration IA (mots-clés uniquement)
+.\AssistantSysadmin.ps1 -Voix        # annonce un résumé de chaque réponse à voix haute
 Get-Help .\AssistantSysadmin.ps1 -Full
 ```
 
@@ -75,6 +76,7 @@ Get-Help .\AssistantSysadmin.ps1 -Full
 |---|---|
 | `-Simulation` | Aucune commande n'est exécutée : seule la commande prévue est affichée. |
 | `-SansIA` | Reconnaissance par mots-clés uniquement, même si l'IA est configurée. |
+| `-Voix` | Synthèse vocale de Windows : l'assistant annonce l'accueil, chaque demande de confirmation et un court résumé de chaque réponse (« Voici les résultats : 12 lignes. »). Les tableaux ne sont jamais lus. Une voix française est choisie si elle est installée. |
 
 Exemple de session :
 
@@ -115,7 +117,7 @@ Les demandes sont envoyées au serveur IA **en clair (HTTP)** : à réserver à 
 
 ## Architecture
 
-Le projet est découpé en 8 lots, chacun testé seul avant d'être intégré :
+Le projet est découpé en 9 lots, chacun testé seul avant d'être intégré :
 
 | Lot | Fichier | Rôle |
 |---|---|---|
@@ -127,12 +129,13 @@ Le projet est découpé en 8 lots, chacun testé seul avant d'être intégré :
 | L6 | `src/Aide.ps1` | Aide et suggestions pour les demandes non reconnues |
 | L7 | `src/Assistant.ps1` | Boucle interactive, historique, enchaînement des lots |
 | L8 | `src/IA.ps1` | Connecteur `llama-server` (optionnel), repli sur les mots-clés |
+| L9 | `src/Voix.ps1` | Synthèse vocale Windows (optionnelle, `-Voix`) |
 
 Pour ajouter une demande, il suffit de créer **un fichier** dans `commandes/`, sans toucher au reste du projet : voir [Contribuer](#contribuer).
 
 ## Tests
 
-283 tests [Pester](https://pester.dev) (le nombre augmente avec chaque commande ajoutée), exécutés automatiquement par GitHub Actions sous Windows PowerShell 5.1 et PowerShell 7 :
+323 tests [Pester](https://pester.dev) (le nombre augmente avec chaque commande ajoutée), exécutés automatiquement par GitHub Actions sous Windows PowerShell 5.1 et PowerShell 7 :
 
 ```powershell
 Install-Module Pester -Scope CurrentUser -Force -SkipPublisherCheck   # une seule fois
@@ -146,6 +149,7 @@ Les tests n'ont besoin ni d'Active Directory ni de serveur IA : les commandes sy
 - Une seule machine : l'assistant administre le poste ou le serveur sur lequel il tourne.
 - Les demandes sont reconnues en français, à partir de mots-clés : une formulation très éloignée des exemples peut ne pas être comprise (l'IA optionnelle améliore ce point).
 - Les messages affichés sont sans accents : Windows PowerShell 5.1 lit mal les scripts UTF-8 sans BOM.
+- Synthèse vocale : la voix dépend des voix installées dans Windows. Sans voix française, la voix par défaut (souvent anglaise) lit le texte avec un accent. Sans moteur de synthèse ou sans carte son, l'assistant continue sans voix.
 - L'historique est conservé pour la session seulement : il n'est pas enregistré sur disque.
 - La qualité de la reconnaissance par IA dépend du modèle utilisé. Les modifications restent toujours soumises à confirmation.
 
