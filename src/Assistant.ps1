@@ -151,6 +151,8 @@ function Start-Assistant {
         [scriptblock]$LireSaisie = { Read-Host 'Demande' },
         [scriptblock]$LireReponse = { param($question) Read-Host $question },
         [scriptblock]$Reconnaisseur,
+        # Lot L9 (optionnel) : recoit une phrase courte et la prononce (voir src\Voix.ps1)
+        [scriptblock]$Parleur,
         # Renvoie l'historique a la fin de la session (utile pour les tests)
         [switch]$PassThru
     )
@@ -166,6 +168,19 @@ function Start-Assistant {
         Write-Host 'Console non administrateur : les demandes de modification echoueront (lancez PowerShell en administrateur).' -ForegroundColor Yellow
     }
 
+    # Avec la voix, la demande de confirmation est aussi annoncee a voix haute.
+    # Noms de variables uniques : ce scriptblock est appele plus bas dans la pile
+    # (L5), ou une variable $LireReponse existe deja.
+    $lectureReponse = $LireReponse
+    if ($Parleur) {
+        Write-Host 'Synthese vocale activee.' -ForegroundColor DarkGray
+        $voixConfirmation    = $Parleur
+        $reponseSansVoix     = $LireReponse
+        $phraseConfirmation  = Get-PhraseVoix -Moment Confirmation
+        $lectureReponse = { param($question) & $voixConfirmation $phraseConfirmation; & $reponseSansVoix $question }
+        & $Parleur (Get-PhraseVoix -Moment Accueil)
+    }
+
     $continuer = $true
     while ($continuer) {
         $saisie = & $LireSaisie
@@ -177,17 +192,20 @@ function Start-Assistant {
         }
         elseif (@('aide', 'help', '?') -contains $commande) {
             Show-AideAssistant -Catalogue $Catalogue
+            if ($Parleur) { & $Parleur (Get-PhraseVoix -Moment Aide) }
         }
         elseif ($commande -eq 'historique') {
             Show-HistoriqueAssistant -Historique $historique.ToArray()
         }
         elseif ($commande -ne '') {
-            $entree = Invoke-DemandeAssistant -Saisie $saisie -Catalogue $Catalogue -Simulation:$Simulation -LireReponse $LireReponse -Reconnaisseur $Reconnaisseur
+            $entree = Invoke-DemandeAssistant -Saisie $saisie -Catalogue $Catalogue -Simulation:$Simulation -LireReponse $lectureReponse -Reconnaisseur $Reconnaisseur
             $historique.Add($entree)
             Show-ResultatDemande -Entree $entree -Catalogue $Catalogue
+            if ($Parleur) { & $Parleur (Get-TexteParle -Entree $entree) }
         }
     }
 
     Write-Host "Fin de session : $($historique.Count) demande(s) traitee(s)." -ForegroundColor Cyan
+    if ($Parleur) { & $Parleur (Get-PhraseVoix -Moment Fin) }
     if ($PassThru) { $historique.ToArray() }
 }

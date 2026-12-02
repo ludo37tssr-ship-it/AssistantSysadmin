@@ -19,20 +19,28 @@
 .PARAMETER SansIA
     Ignore la configuration IA : reconnaissance par mots-cles uniquement.
 
+.PARAMETER Voix
+    Annonce a voix haute un court resume de chaque reponse, avec la synthese
+    vocale de Windows. Une voix francaise est choisie si elle est installee.
+
 .EXAMPLE
     .\AssistantSysadmin.ps1
 
 .EXAMPLE
     .\AssistantSysadmin.ps1 -Simulation -SansIA
+
+.EXAMPLE
+    .\AssistantSysadmin.ps1 -Voix
 #>
 [CmdletBinding()]
 param(
     [switch]$Simulation,
-    [switch]$SansIA
+    [switch]$SansIA,
+    [switch]$Voix
 )
 
 # Chargement des lots, dans l'ordre
-foreach ($lot in 'Catalogue', 'Normalisation', 'Reconnaissance', 'Parametres', 'Execution', 'Aide', 'IA', 'Assistant') {
+foreach ($lot in 'Catalogue', 'Normalisation', 'Reconnaissance', 'Parametres', 'Execution', 'Aide', 'IA', 'Voix', 'Assistant') {
     . (Join-Path $PSScriptRoot "src\$lot.ps1")
 }
 
@@ -62,4 +70,16 @@ if (-not $SansIA -and (Test-Path -LiteralPath $cheminConfig)) {
     }
 }
 
-Start-Assistant -Catalogue $catalogue -Simulation:$Simulation -Reconnaisseur $reconnaisseur
+# Lot L9 : synthese vocale optionnelle (-Voix)
+$parleur = $null
+if ($Voix) {
+    $voixWindows = New-VoixAssistant
+    if ($voixWindows) {
+        $parleur = { param($texte) Invoke-ParoleAssistant -Voix $voixWindows -Texte $texte }
+    }
+    else {
+        Write-Host 'Synthese vocale indisponible sur ce poste : l assistant continue sans voix.' -ForegroundColor Yellow
+    }
+}
+
+Start-Assistant -Catalogue $catalogue -Simulation:$Simulation -Reconnaisseur $reconnaisseur -Parleur $parleur
