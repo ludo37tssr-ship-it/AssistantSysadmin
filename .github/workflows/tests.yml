@@ -19,7 +19,7 @@ jobs:
         shell: [ powershell, pwsh ]
     steps:
       - name: Recuperer le code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Tests sous Windows PowerShell 5.1
         if: matrix.shell == 'powershell'
