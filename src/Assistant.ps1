@@ -109,7 +109,9 @@ function Show-ResultatDemande {
         $lignes = @($Entree.Resultat | Where-Object { $null -ne $_ })
         if ($lignes.Count -eq 0)     { Write-Host 'Aucun resultat.' -ForegroundColor Green }
         elseif ($lignes.Count -eq 1) { $lignes | Format-List | Out-Host }
-        else                         { $lignes | Format-Table -AutoSize | Out-Host }
+        # -Wrap plutot que -AutoSize : -AutoSize supprime en silence les colonnes
+        # qui ne tiennent pas dans la fenetre (constate au TP2 et pendant les essais)
+        else                         { $lignes | Format-Table -Wrap | Out-Host }
     }
     elseif ($Entree.Statut -eq 'Annule')       { Write-Host 'Annule : aucune modification effectuee.' -ForegroundColor Yellow }
     elseif ($Entree.Statut -eq 'Simule')       { Write-Host 'Mode simulation : la commande n a pas ete executee.' -ForegroundColor Cyan }
@@ -135,6 +137,12 @@ function Show-ResultatDemande {
     }
 }
 
+function Test-AdministrateurAssistant {
+    # Vrai si la console est lancee en administrateur
+    $identite = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+    $identite.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
 function Start-Assistant {
     [CmdletBinding()]
     param(
@@ -154,6 +162,9 @@ function Start-Assistant {
     Write-Host "Ecrivez votre demande en francais. 'aide' pour la liste, 'quitter' pour sortir." -ForegroundColor DarkGray
     if ($Simulation)    { Write-Host 'MODE SIMULATION : aucune commande ne sera executee.' -ForegroundColor Yellow }
     if ($Reconnaisseur) { Write-Host 'Reconnaissance par IA activee (repli automatique sur les mots-cles).' -ForegroundColor DarkGray }
+    if (-not (Test-AdministrateurAssistant)) {
+        Write-Host 'Console non administrateur : les demandes de modification echoueront (lancez PowerShell en administrateur).' -ForegroundColor Yellow
+    }
 
     $continuer = $true
     while ($continuer) {

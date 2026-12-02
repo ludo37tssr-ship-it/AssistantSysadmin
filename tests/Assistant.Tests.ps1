@@ -120,6 +120,13 @@ Describe 'L7 - Branchement du reconnaisseur IA (lot L8)' {
     }
 }
 
+Describe 'L7 - Detection des droits administrateur' {
+
+    It 'renvoie un booleen (vrai en console administrateur, faux sinon)' {
+        Test-AdministrateurAssistant | Should -BeOfType [bool]
+    }
+}
+
 Describe 'L7 - Boucle interactive' {
 
     BeforeEach {
